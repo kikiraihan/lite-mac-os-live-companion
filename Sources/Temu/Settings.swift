@@ -219,6 +219,8 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
     private lazy var chatClickPopup = Form.popup(Prefs.chatClicks.enumerated().map { ($0.element.title, $0.offset) },
                                                  self, #selector(intChanged(_:)))
     private lazy var chatPositionPopup = Form.popup([("Di bawah ikon menu bar", 0), ("Di samping pet", 1)], self, #selector(intChanged(_:)))
+    private lazy var onceSizePopup = Form.popup([("Tetap · lebar 400 px", 400), ("Tetap · lebar 500 px", 500), ("Tetap · lebar 700 px", 700),
+                                                 ("Ikuti ukuran gambar", 0)], self, #selector(intChanged(_:)))
     private lazy var petMessagesPopup = Form.popup([("Pet memberi tahu", 0), ("Tampilkan isi pesan", 1), ("Jangan tampilkan", 2)],
                                                    self, #selector(intChanged(_:)))
 
@@ -229,7 +231,7 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
         (remindSwitch, "reminders"), (remindPopup, "reminderMinutes"),
         (soundSwitch, "messageSound"), (soundPopup, "messageSoundIndex"), (hideChatSwitch, "hideChat"), (petMessagesPopup, "petMessages"),
         (badgePopup, "unreadBadge"), (waveSwitch, "unreadWave"), (chatPositionPopup, "chatPosition"), (chatClickPopup, "chatClick"),
-        (reactionSwitch, "reactions"), (reactionChatSwitch, "reactionsInChat"),
+        (reactionSwitch, "reactions"), (reactionChatSwitch, "reactionsInChat"), (onceSizePopup, "onceImageWidth"),
     ]
 
     // tab Pet & Akun
@@ -324,6 +326,8 @@ final class SettingsWindow: NSObject, NSTextFieldDelegate {
                          "Kalau dimatikan, pet hanya memberi tahu lewat balon kata.", reactionSwitch),
                 Form.row("Simpan emot di obrolan", "Emot yang kamu kirim ikut tercatat di riwayat obrolan dan tetap sampai walau temanmu " +
                          "sedang offline. Kalau mati, emot hanya muncul sesaat di atas pet seperti reaksi di Zoom.", reactionChatSwitch),
+                Form.row("Ukuran foto sekali lihat", "Lebar jendela saat foto sekali lihat dibuka. \"Tetap\" menjaga foto tidak langsung " +
+                         "memenuhi layar; tombol perbesar di pojok jendela tetap bisa membuatnya penuh.", onceSizePopup),
                 Form.row("Cara mengirim pesan", "Klik ikon \(appDisplayName) di menu bar, atau ⌘-klik pet teman di desktop. " +
                          "Klik ikon sambil menahan pintasan di bawah untuk langsung membuka obrolan di menu bar. Klik kanan ikon untuk menu lengkap.", nil),
                 Form.row("Pintasan buka obrolan", "Obrolan langsung terbuka di menu bar, walau posisinya di samping pet atau sedang disembunyikan. " +
