@@ -143,6 +143,23 @@ struct AttachmentBubble: View {
 /// dan fotonya hanya ada di memori sampai jendela ditutup.
 enum ImageViewer {
     private static var windows: [NSWindow] = []
+    /// Target tombol perbesar tiap jendela (NSButton tidak menahan target-nya)
+    private static var zoomers: [ObjectIdentifier: Zoomer] = [:]
+
+    /// Tombol perbesar / kembalikan ukuran di bilah judul (sama dengan tombol hijau, tapi terlihat jelas)
+    private final class Zoomer: NSObject {
+        weak var window: NSWindow?
+        @objc func toggle(_ b: NSButton) {
+            window?.zoom(nil)
+            set(b)
+        }
+        func set(_ b: NSButton) {
+            let full = window?.isZoomed == true
+            b.image = NSImage(systemSymbolName: full ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                              accessibilityDescription: full ? "Kecilkan" : "Perbesar")
+            b.toolTip = full ? "Kembalikan ukuran" : "Perbesar sampai memenuhi layar"
+        }
+    }
 
     static func show(_ image: NSImage, title: String, once: Bool) {
         let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1280, height: 800)
@@ -150,7 +167,9 @@ enum ImageViewer {
         if let rep = image.representations.first, rep.pixelsWide > 0, rep.pixelsHigh > 0 {
             size = NSSize(width: rep.pixelsWide, height: rep.pixelsHigh)
         }
-        let scale = min(1, screen.width * 0.8 / max(size.width, 1), screen.height * 0.8 / max(size.height, 1))
+        var scale = min(1, screen.width * 0.8 / max(size.width, 1), screen.height * 0.8 / max(size.height, 1))
+        // sekali lihat: lebar awal dibatasi sesuai Pengaturan (bawaan 500), supaya tidak langsung memenuhi layar
+        if once, Prefs.onceImageWidth > 0 { scale = min(scale, Prefs.onceImageWidth / max(size.width, 1)) }
         let content = NSSize(width: max(240, size.width * scale), height: max(180, size.height * scale))
         let w = NSWindow(contentRect: NSRect(origin: .zero, size: content), styleMask: [.titled, .closable, .resizable, .miniaturizable],
                          backing: .buffered, defer: false)
@@ -164,10 +183,28 @@ enum ImageViewer {
         w.contentView = v
         if once { w.sharingType = .none } // jendela ini tidak ikut tertangkap tangkapan / rekaman layar
         w.center()
+        let zoomer = Zoomer()
+        zoomer.window = w
+        let zoom = NSButton(image: NSImage(), target: zoomer, action: #selector(Zoomer.toggle(_:)))
+        zoom.bezelStyle = .texturedRounded
+        zoom.isBordered = false
+        zoomer.set(zoom)
+        zoom.frame = NSRect(x: 0, y: 0, width: 28, height: 22)
+        let accessory = NSTitlebarAccessoryViewController()
+        accessory.view = zoom
+        accessory.layoutAttribute = .trailing
+        w.addTitlebarAccessoryViewController(accessory)
+        zoomers[ObjectIdentifier(w)] = zoomer
         windows.append(w)
+        // ikon ikut berubah walau ukurannya diubah lewat tombol hijau / ditarik
+        let resized = NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: w, queue: .main) { _ in
+            zoomer.set(zoom)
+        }
         var token: NSObjectProtocol?
         token = NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { _ in
             windows.removeAll { $0 === w }
+            zoomers[ObjectIdentifier(w)] = nil
+            NotificationCenter.default.removeObserver(resized)
             v.image = nil
             if let token { NotificationCenter.default.removeObserver(token) }
         }

@@ -33,6 +33,9 @@ enum Prefs {
     /// Emot yang kukirim ikut tersimpan di riwayat obrolan (dan tetap sampai walau teman offline).
     /// Bawaan mati: emot hanya muncul sesaat di atas pet, seperti reaksi di Zoom.
     static var reactionsInChat: Bool { defaults.bool(forKey: "reactionsInChat") }
+    /// Lebar maksimal jendela foto sekali lihat saat pertama dibuka (titik); 0 = ikuti ukuran gambar (paling besar 80% layar).
+    /// Bawaan 500: foto tidak langsung memenuhi layar, tombol perbesar di jendelanya tetap ada.
+    static var onceImageWidth: CGFloat { CGFloat(max(0, defaults.integer(forKey: "onceImageWidth"))) }
     /// Bunyi saat pesan chat masuk
     static var messageSound: Bool { defaults.bool(forKey: "messageSound") }
     /// Pilihan bunyi bawaan macOS (urutan = tag pop-up di Pengaturan)
@@ -73,6 +76,7 @@ enum Prefs {
             "followCursor": true, "sleepAtNight": true, "reminders": false, "reminderMinutes": 45, "species": "oren",
             "messageSound": true, "messageSoundIndex": 0, "hideChat": false, "petMessages": 0,
             "unreadBadge": 0, "unreadWave": false, "chatPosition": 0, "chatClick": 0, "reactions": true, "reactionsInChat": false,
+            "onceImageWidth": 500,
         ])
     }
 }
