@@ -160,6 +160,8 @@ onBeforeUnmount(() => clearInterval(timer))
         <a :href="support" target="_blank" rel="noopener">Dukung Temu ♥</a>
         <a href="https://github.com/kikiraihan/lite-mac-os-live-companion" target="_blank" rel="noopener">Kode sumber</a>
       </span>
+      <!-- Badge direktori UsefulShelf (backlink untuk indeks mereka) -->
+      <a class="badge" href="https://usefulshelf.co/?utm_source=temu.katili.dev&amp;utm_medium=referral&amp;utm_campaign=badge&amp;utm_content=lime" target="_blank" rel="nofollow noopener"><img src="https://usefulshelf.co/badge/usefulshelf.svg?theme=lime" alt="Featured on UsefulShelf" width="248" height="66"></a>
     </footer>
   </div>
 </template>
@@ -202,8 +204,10 @@ figcaption { padding: 10px 12px; border-top: 3px solid var(--tinta); }
 .plain { margin: 0; padding-left: 20px; }
 .plain li { margin: 6px 0; }
 .plain li::marker { content: '▪  '; color: var(--stroberi); }
-.foot { max-width: 1120px; margin: 24px auto 0; padding: 20px; display: flex; justify-content: space-between; border-top: 3px solid var(--langit-tua); }
+.foot { max-width: 1120px; margin: 24px auto 0; padding: 20px; display: flex; align-items: center; justify-content: space-between; border-top: 3px solid var(--langit-tua); }
 .foot .links { display: flex; gap: 18px; flex-wrap: wrap; }
+.foot .badge { display: block; line-height: 0; }
+.foot .badge img { width: 186px; height: auto; }
 .support { display: flex; align-items: center; gap: 24px; padding: 24px 28px; }
 .support h2 { margin-bottom: 6px; }
 .support .btn { white-space: nowrap; }
