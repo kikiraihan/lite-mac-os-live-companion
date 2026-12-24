@@ -144,3 +144,7 @@ table.data tr:hover td { background: #f6f8ff; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* Isi statis index.html hanya untuk halaman depan (kelasnya dipasang public/boot.js). Jangan pindahkan ke <style> di
+   index.html: bot UsefulShelf mengecek badge terlihat dari HTML saja, dan display: none di sana bisa disalahartikan. */
+.bukan-depan #statis { display: none; }
