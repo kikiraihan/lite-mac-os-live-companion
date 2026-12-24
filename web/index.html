@@ -9,10 +9,56 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet" />
-    <title>Temu</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Temu" />
+    <meta property="og:title" content="Temu — A little way to be together" />
+    <meta property="og:description" content="Versi pixel kecil dirimu yang hidup di layar Mac pasangan dan sahabatmu. Gratis untuk macOS 13 ke atas." />
+    <meta property="og:url" content="https://temu.katili.dev/" />
+    <meta property="og:image" content="https://temu.katili.dev/videos/temu-teaser.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Temu — A little way to be together</title>
+    <!-- Menyembunyikan isi statis di selain halaman depan (file terpisah karena CSP melarang script inline) -->
+    <script src="/boot.js"></script>
+    <style>
+      .bukan-depan #statis { display: none; }
+      #statis { max-width: 1120px; margin: 0 auto; padding: 56px 20px 40px; }
+      #statis > * { margin-bottom: 16px; }
+    </style>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Isi statis untuk bot / pratinjau tautan yang tidak menjalankan JavaScript.
+           Diganti otomatis oleh Vue saat aplikasi siap. Kalau teks Landing.vue berubah, samakan di sini. -->
+      <main id="statis">
+        <h1>A little way to be together.</h1>
+        <p>Temu menghadirkan versi pixel kecil dirimu di layar Mac orang terdekatmu. Dia jalan-jalan di tepi layar, ketiduran, joget sendiri, dan menyampaikan pesanmu. Jauh, tapi rasanya tetap di sebelah.</p>
+        <p><a href="/daftar">Buat versi pixel-ku</a> · <a href="https://github.com/kikiraihan/lite-mac-os-live-companion/releases/latest">Unduh untuk Mac</a> · <a href="/masuk">Masuk</a></p>
+        <p>Gratis. macOS 13 ke atas, Apple Silicon dan Intel.</p>
+
+        <h2>Hadir di desktop dia</h2>
+        <p>Buat versi pixel dirimu dari foto, lalu kirim tautan ke pasangan atau sahabatmu. Begitu dia mengizinkan, kamu ikut jalan-jalan di layar Mac-nya, di samping pet miliknya sendiri. Kirim sapaan atau peluk, dan versi kecilmu yang menyampaikannya di sana.</p>
+
+        <h2>Tiga cara membuat dirimu yang kecil</h2>
+        <h3>Pilih, lalu beri nama</h3>
+        <p>Kucing, kelinci, beruang, rubah. Sudah bisa jalan, tidur, dan joget sejak detik pertama.</p>
+        <h3>Gambar sendiri</h3>
+        <p>Editor piksel 32×32 untuk tiap pose. Ubah warna, tambah topi, atau mulai dari kanvas kosong.</p>
+        <h3>Dari fotomu</h3>
+        <p>Unggah foto, dan AI menggambar dirimu versi pixel dalam 16 pose. Bisa juga lewat ChatGPT-mu sendiri.</p>
+
+        <h2>Hanya kehadiran, bukan pengawasan</h2>
+        <ul>
+          <li>Tidak membaca layar, ketikan, atau berkas di Mac-mu.</li>
+          <li>Tidak butuh izin Aksesibilitas atau Perekaman Layar.</li>
+          <li>Aplikasi Mac hanya mengambil gambar pet dan sapaan dari orang yang kamu izinkan.</li>
+          <li>Foto yang kamu unggah dihapus begitu pet-nya selesai digambar.</li>
+          <li>Kode sumbernya terbuka di <a href="https://github.com/kikiraihan/lite-mac-os-live-companion">GitHub</a>.</li>
+        </ul>
+
+        <!-- Badge UsefulShelf: harus ada di HTML dari server supaya verifikasinya lolos -->
+        <a href="https://usefulshelf.co/apps/temu" target="_blank" rel="nofollow noopener"><img src="https://usefulshelf.co/badge/usefulshelf.svg?theme=lime" alt="Featured on UsefulShelf" width="248" height="66"></a>
+      </main>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

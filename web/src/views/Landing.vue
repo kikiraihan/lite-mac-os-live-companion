@@ -161,7 +161,7 @@ onBeforeUnmount(() => clearInterval(timer))
         <a href="https://github.com/kikiraihan/lite-mac-os-live-companion" target="_blank" rel="noopener">Kode sumber</a>
       </span>
       <!-- Badge direktori UsefulShelf (backlink untuk indeks mereka) -->
-      <a class="badge" href="https://usefulshelf.co/?utm_source=temu.katili.dev&amp;utm_medium=referral&amp;utm_campaign=badge&amp;utm_content=lime" target="_blank" rel="nofollow noopener"><img src="https://usefulshelf.co/badge/usefulshelf.svg?theme=lime" alt="Featured on UsefulShelf" width="248" height="66"></a>
+      <a class="badge" href="https://usefulshelf.co/apps/temu" target="_blank" rel="nofollow noopener"><img src="https://usefulshelf.co/badge/usefulshelf.svg?theme=lime" alt="Featured on UsefulShelf" width="248" height="66"></a>
     </footer>
   </div>
 </template>
