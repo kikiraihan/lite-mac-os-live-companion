@@ -1,12 +1,16 @@
 <script setup>
 // Bingkai halaman masuk / daftar / undangan: satu kolom sempit dengan seekor pet di atasnya.
+import LangSwitch from './LangSwitch.vue'
 import PetSprite from './PetSprite.vue'
 defineProps({ title: String, pet: { type: String, default: '/api/templates/oren.png' }, anim: { type: String, default: 'idle' } })
 </script>
 
 <template>
   <div class="auth">
-    <RouterLink to="/" class="brand pixel">Temu</RouterLink>
+    <div class="row spread">
+      <RouterLink to="/" class="brand pixel">Temu</RouterLink>
+      <LangSwitch />
+    </div>
     <div class="stage">
       <PetSprite :src="pet" :anim="anim" :scale="3" />
     </div>

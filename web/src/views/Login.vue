@@ -26,19 +26,19 @@ async function submit() {
 </script>
 
 <template>
-  <AuthCard title="Masuk">
+  <AuthCard :title="$t('Masuk')">
     <form class="stack" @submit.prevent="submit">
-      <label class="field"><span>Email</span>
+      <label class="field"><span>{{ $t('Email') }}</span>
         <input class="input" type="email" v-model="form.email" autocomplete="email" required autofocus />
       </label>
-      <label class="field"><span>Password</span>
+      <label class="field"><span>{{ $t('Password') }}</span>
         <input class="input" type="password" v-model="form.password" autocomplete="current-password" required />
       </label>
       <p v-if="error" class="notice bad" role="alert">{{ error }}</p>
-      <button class="btn primary block" :disabled="busy">{{ busy ? 'Memeriksa…' : 'Masuk' }}</button>
+      <button class="btn primary block" :disabled="busy">{{ busy ? $t('Memeriksa…') : $t('Masuk') }}</button>
     </form>
     <template #below>
-      Belum punya akun? <RouterLink :to="{ path: '/daftar', query: route.query }">Daftar</RouterLink>
+      {{ $t('Belum punya akun?') }} <RouterLink :to="{ path: '/daftar', query: route.query }">{{ $t('Daftar') }}</RouterLink>
     </template>
   </AuthCard>
 </template>

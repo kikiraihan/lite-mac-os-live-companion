@@ -49,5 +49,5 @@ Teks di atas Stroberi dan Lemon selalu Tinta (kontras cukup), bukan putih.
 
 ## Tulisan
 
-Bahasa Indonesia santai, kalimat aktif. Tombol menyebut hasilnya ("Simpan jadi pet-ku", "Minta ke Mac-ku",
+Bahasa Indonesia santai (asal) dan Inggris (`web/src/locales/en.js`), kalimat aktif. Tombol menyebut hasilnya ("Simpan jadi pet-ku", "Minta ke Mac-ku",
 "Panggil pulang"). Layar kosong mengajak bertindak. Galat menyebut apa yang salah dan jalan keluarnya.

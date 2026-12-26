@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { api, adminApi } from './api.js'
+import { t } from './i18n.js'
 
 // Sesi pengguna dan sesi admin disimpan terpisah; satu tidak pernah mengisi yang lain.
 export const session = reactive({ user: null, ready: false })
@@ -19,7 +20,7 @@ export function toast(message, kind = 'ok') {
     if (i >= 0) toasts.splice(i, 1)
   }, kind === 'bad' ? 6000 : 3200)
 }
-export const fail = (e) => toast(e?.message || 'Ada yang tidak beres. Coba lagi.', 'bad')
+export const fail = (e) => toast(e?.message || t('Ada yang tidak beres. Coba lagi.'), 'bad')
 
 export async function loadSession() {
   try {

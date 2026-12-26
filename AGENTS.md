@@ -88,6 +88,9 @@ jalankan `make sprites`. CI menolak kalau keduanya tidak sinkron.
 - **Web**: ikuti `docs/DESIGN.md`. Jangan menambah warna, font, radius, atau bayangan baru; pakai kelas di
   `web/src/style.css` (`.px`, `.btn`, `.input`, `.tag`, `.notice`, `.empty`). Satu-satunya hal yang ramai
   adalah pet-nya.
+- **Bahasa web**: sisi pengguna tersedia dalam Indonesia (asal) dan Inggris; admin hanya Indonesia. Teks baru ditulis
+  `$t('…')` di template / `t('…')` di script, lalu terjemahannya ditambah di `web/src/locales/en.js` (`npm run build` gagal
+  kalau ada yang terlewat). Pesan galat server tetap bahasa Indonesia; padanannya di `serverErrors` pada file yang sama.
 - Teks antarmuka: bahasa Indonesia santai, kalimat aktif, tombol menyebut apa yang terjadi
   ("Simpan jadi pet-ku", bukan "Submit"). Pesan galat menjelaskan apa yang salah dan cara memperbaikinya.
 

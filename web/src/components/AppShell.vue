@@ -1,6 +1,7 @@
 <script setup>
 // Kerangka halaman pengguna: bilah menu ala Mac di atas, lantai dengan pet yang hidup di bawah.
 import { useRoute, useRouter } from 'vue-router'
+import LangSwitch from './LangSwitch.vue'
 import Playground from './Playground.vue'
 import { floor, logout, session } from '../store.js'
 
@@ -21,12 +22,13 @@ async function out() {
   <div class="shell">
     <header class="bar">
       <RouterLink to="/pet" class="brand pixel">Temu</RouterLink>
-      <nav aria-label="Menu utama">
-        <RouterLink v-for="n in nav" :key="n.to" :to="n.to" :class="{ here: route.path.startsWith(n.to) }">{{ n.label }}</RouterLink>
+      <nav :aria-label="$t('Menu utama')">
+        <RouterLink v-for="n in nav" :key="n.to" :to="n.to" :class="{ here: route.path.startsWith(n.to) }">{{ $t(n.label) }}</RouterLink>
       </nav>
       <div class="me">
         <RouterLink to="/akun">@{{ session.user?.handle }}</RouterLink>
-        <button class="link" @click="out">Keluar</button>
+        <LangSwitch />
+        <button class="link" @click="out">{{ $t('Keluar') }}</button>
       </div>
     </header>
     <main class="page">
