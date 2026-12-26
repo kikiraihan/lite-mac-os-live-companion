@@ -1,8 +1,10 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import LangSwitch from '../components/LangSwitch.vue'
 import Playground from '../components/Playground.vue'
 import PetSprite from '../components/PetSprite.vue'
 import { api } from '../api.js'
+import { dateLocale, lang } from '../i18n.js'
 import { session } from '../store.js'
 
 const heroPets = [
@@ -16,8 +18,9 @@ const supporters = ref('https://sociabuzz.com/inikikikatili/tribe') // daftar pe
 const download = ref('https://github.com/kikiraihan/lite-mac-os-live-companion/releases/latest')
 const clock = ref('')
 let timer = 0
+watch(lang, () => tick())
 const tick = () => {
-  clock.value = new Date().toLocaleString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  clock.value = new Date().toLocaleString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 }
 onMounted(async () => {
   tick()
@@ -38,66 +41,64 @@ onBeforeUnmount(() => clearInterval(timer))
       <span class="brand pixel">Temu</span>
       <span class="grow"></span>
       <template v-if="session.user">
-        <RouterLink to="/pet">Buka pet-ku</RouterLink>
+        <RouterLink to="/pet">{{ $t('Buka pet-ku') }}</RouterLink>
       </template>
       <template v-else>
-        <RouterLink to="/masuk">Masuk</RouterLink>
-        <RouterLink to="/daftar">Daftar</RouterLink>
+        <RouterLink to="/masuk">{{ $t('Masuk') }}</RouterLink>
+        <RouterLink to="/daftar">{{ $t('Daftar') }}</RouterLink>
       </template>
+      <LangSwitch />
     </header>
 
     <section class="hero">
       <div class="pitch">
         <h1>A little way to be together.</h1>
         <p class="lead">
-          Temu menghadirkan versi pixel kecil dirimu di layar Mac orang terdekatmu. Dia jalan-jalan di tepi
-          layar, ketiduran, joget sendiri, dan menyampaikan pesanmu. Jauh, tapi rasanya tetap di sebelah.
+          {{ $t('Temu menghadirkan versi pixel kecil dirimu di layar Mac orang terdekatmu. Dia jalan-jalan di tepi layar, ketiduran, joget sendiri, dan menyampaikan pesanmu. Jauh, tapi rasanya tetap di sebelah.') }}
         </p>
         <div class="row">
-          <RouterLink class="btn primary" :to="session.user ? '/studio/foto' : '/daftar'">Buat versi pixel-ku</RouterLink>
-          <a class="btn" :href="download" target="_blank" rel="noopener">Unduh untuk Mac</a>
+          <RouterLink class="btn primary" :to="session.user ? '/studio/foto' : '/daftar'">{{ $t('Buat versi pixel-ku') }}</RouterLink>
+          <a class="btn" :href="download" target="_blank" rel="noopener">{{ $t('Unduh untuk Mac') }}</a>
         </div>
-        <p class="small muted">Gratis. macOS 13 ke atas, Apple Silicon dan Intel.</p>
+        <p class="small muted">{{ $t('Gratis. macOS 13 ke atas, Apple Silicon dan Intel.') }}</p>
       </div>
 
       <figure class="px screen">
         <div class="menubar">
-          <span class="apple pixel">Temu</span><span>Berkas</span><span>Tampilan</span>
+          <span class="apple pixel">Temu</span><span>{{ $t('Berkas') }}</span><span>{{ $t('Tampilan') }}</span>
           <span class="grow"></span>
           <PetSprite src="/api/templates/oren.png" anim="walk" :scale="0.75" />
           <span>{{ clock }}</span>
         </div>
         <div class="desk">
           <div class="px win">
-            <div class="winbar"><i></i><i></i><i></i><b>laporan-final-banget.txt</b></div>
-            <p>Bab 3 belum selesai, tapi tidak apa-apa.<br />Dia ada di bawah, nemenin.</p>
+            <div class="winbar"><i></i><i></i><i></i><b>{{ $t('laporan-final-banget.txt') }}</b></div>
+            <p>{{ $t('Bab 3 belum selesai, tapi tidak apa-apa.') }}<br />{{ $t('Dia ada di bawah, nemenin.') }}</p>
           </div>
           <Playground :pets="heroPets" :height="132" :ground="14" :scale="3" />
           <div class="dock" aria-hidden="true"></div>
         </div>
-        <figcaption class="small">Coba elus mereka, atau angkat lalu lepaskan.</figcaption>
+        <figcaption class="small">{{ $t('Coba elus mereka, atau angkat lalu lepaskan.') }}</figcaption>
       </figure>
     </section>
 
     <section class="band">
-      <h2>Lihat Temu bergerak</h2>
-      <p class="measure muted">32 detik: dari pet yang ketiduran di layar Mac sampai sapaan yang diantar teman.</p>
+      <h2>{{ $t('Lihat Temu bergerak') }}</h2>
+      <p class="measure muted">{{ $t('32 detik: dari pet yang ketiduran di layar Mac sampai sapaan yang diantar teman.') }}</p>
       <video class="px film" controls playsinline preload="none" poster="/videos/temu-teaser.jpg" src="/videos/temu-teaser.mp4">
-        <a href="/videos/temu-teaser.mp4">Unduh video teaser</a>
+        <a href="/videos/temu-teaser.mp4">{{ $t('Unduh video teaser') }}</a>
       </video>
     </section>
 
     <section class="band duo">
       <div>
-        <h2>Hadir di desktop dia</h2>
+        <h2>{{ $t('Hadir di desktop dia') }}</h2>
         <p class="measure">
-          Buat versi pixel dirimu dari foto, lalu kirim tautan ke pasangan atau sahabatmu. Begitu dia mengizinkan,
-          kamu ikut jalan-jalan di layar Mac-nya, di samping pet miliknya sendiri. Kirim sapaan atau peluk,
-          dan versi kecilmu yang menyampaikannya di sana.
+          {{ $t('Buat versi pixel dirimu dari foto, lalu kirim tautan ke pasangan atau sahabatmu. Begitu dia mengizinkan, kamu ikut jalan-jalan di layar Mac-nya, di samping pet miliknya sendiri. Kirim sapaan atau peluk, dan versi kecilmu yang menyampaikannya di sana.') }}
         </p>
       </div>
       <div class="px chat" aria-hidden="true">
-        <div class="say">Raka: semangat presentasinya ♥</div>
+        <div class="say">{{ $t('Raka: semangat presentasinya ♥') }}</div>
         <div class="row pair">
           <PetSprite src="/api/templates/hitam.png" anim="wave" :scale="3" />
           <PetSprite src="/api/templates/oren.png" anim="happy" :scale="3" flip />
@@ -106,34 +107,34 @@ onBeforeUnmount(() => clearInterval(timer))
     </section>
 
     <section class="band">
-      <h2>Tiga cara membuat dirimu yang kecil</h2>
+      <h2>{{ $t('Tiga cara membuat dirimu yang kecil') }}</h2>
       <div class="ways">
         <article>
           <PetSprite src="/api/templates/beruang.png" anim="happy" :scale="3" />
-          <h3>Pilih, lalu beri nama</h3>
-          <p>Kucing, kelinci, beruang, rubah. Sudah bisa jalan, tidur, dan joget sejak detik pertama.</p>
+          <h3>{{ $t('Pilih, lalu beri nama') }}</h3>
+          <p>{{ $t('Kucing, kelinci, beruang, rubah. Sudah bisa jalan, tidur, dan joget sejak detik pertama.') }}</p>
         </article>
         <article>
           <PetSprite src="/api/templates/rubah.png" anim="tour" :scale="3" />
-          <h3>Gambar sendiri</h3>
-          <p>Editor piksel 32×32 untuk tiap pose. Ubah warna, tambah topi, atau mulai dari kanvas kosong.</p>
+          <h3>{{ $t('Gambar sendiri') }}</h3>
+          <p>{{ $t('Editor piksel 32×32 untuk tiap pose. Ubah warna, tambah topi, atau mulai dari kanvas kosong.') }}</p>
         </article>
         <article>
           <PetSprite src="/api/templates/kelinci.png" anim="wave" :scale="3" />
-          <h3>Dari fotomu</h3>
-          <p>Unggah foto, dan AI menggambar dirimu versi pixel dalam 16 pose. Bisa juga lewat ChatGPT-mu sendiri.</p>
+          <h3>{{ $t('Dari fotomu') }}</h3>
+          <p>{{ $t('Unggah foto, dan AI menggambar dirimu versi pixel dalam 16 pose. Bisa juga lewat ChatGPT-mu sendiri.') }}</p>
         </article>
       </div>
     </section>
 
     <section class="band">
-      <h2>Hanya kehadiran, bukan pengawasan</h2>
+      <h2>{{ $t('Hanya kehadiran, bukan pengawasan') }}</h2>
       <ul class="plain measure">
-        <li>Tidak membaca layar, ketikan, atau berkas di Mac-mu.</li>
-        <li>Tidak butuh izin Aksesibilitas atau Perekaman Layar.</li>
-        <li>Aplikasi Mac hanya mengambil gambar pet dan sapaan dari orang yang kamu izinkan.</li>
-        <li>Foto yang kamu unggah dihapus begitu pet-nya selesai digambar.</li>
-        <li>Kode sumbernya terbuka di GitHub.</li>
+        <li>{{ $t('Tidak membaca layar, ketikan, atau berkas di Mac-mu.') }}</li>
+        <li>{{ $t('Tidak butuh izin Aksesibilitas atau Perekaman Layar.') }}</li>
+        <li>{{ $t('Aplikasi Mac hanya mengambil gambar pet dan sapaan dari orang yang kamu izinkan.') }}</li>
+        <li>{{ $t('Foto yang kamu unggah dihapus begitu pet-nya selesai digambar.') }}</li>
+        <li>{{ $t('Kode sumbernya terbuka di GitHub.') }}</li>
       </ul>
     </section>
 
@@ -141,15 +142,14 @@ onBeforeUnmount(() => clearInterval(timer))
       <div class="px support">
         <PetSprite src="/api/templates/oren.png" anim="eat" :scale="3" />
         <div class="grow">
-          <h2>Traktir Mochi makan</h2>
+          <h2>{{ $t('Traktir Mochi makan') }}</h2>
           <p class="measure">
-            Temu gratis, tanpa iklan, dan kode sumbernya terbuka. Kalau dia bikin harimu lebih hangat, kamu bisa ikut
-            menjaga servernya tetap menyala.
+            {{ $t('Temu gratis, tanpa iklan, dan kode sumbernya terbuka. Kalau dia bikin harimu lebih hangat, kamu bisa ikut menjaga servernya tetap menyala.') }}
           </p>
         </div>
         <div class="cta">
-          <a class="btn sun" :href="support" target="_blank" rel="noopener">Dukung lewat Sociabuzz</a>
-          <a v-if="supporters" class="small muted" :href="supporters" target="_blank" rel="noopener">Lihat para pendukung →</a>
+          <a class="btn sun" :href="support" target="_blank" rel="noopener">{{ $t('Dukung lewat Sociabuzz') }}</a>
+          <a v-if="supporters" class="small muted" :href="supporters" target="_blank" rel="noopener">{{ $t('Lihat para pendukung →') }}</a>
         </div>
       </div>
     </section>
@@ -157,8 +157,8 @@ onBeforeUnmount(() => clearInterval(timer))
     <footer class="foot small muted">
       <span>Temu · A little way to be together.</span>
       <span class="links">
-        <a :href="support" target="_blank" rel="noopener">Dukung Temu ♥</a>
-        <a href="https://github.com/kikiraihan/lite-mac-os-live-companion" target="_blank" rel="noopener">Kode sumber</a>
+        <a :href="support" target="_blank" rel="noopener">{{ $t('Dukung Temu ♥') }}</a>
+        <a href="https://github.com/kikiraihan/lite-mac-os-live-companion" target="_blank" rel="noopener">{{ $t('Kode sumber') }}</a>
       </span>
       <!-- Badge direktori UsefulShelf (backlink untuk indeks mereka) -->
       <a class="badge" href="https://usefulshelf.co/apps/temu?utm_source=temu.katili.dev&amp;utm_medium=referral&amp;utm_campaign=badge&amp;utm_content=lime" target="_blank" rel="nofollow noopener"><img src="https://usefulshelf.co/badge/temu.svg?theme=lime" alt="Featured on UsefulShelf" width="248" height="66"></a>
@@ -169,8 +169,8 @@ onBeforeUnmount(() => clearInterval(timer))
 <style scoped>
 .landing { min-height: 100vh; }
 .bar { display: flex; align-items: center; gap: 20px; min-height: 40px; padding: 0 20px; background: var(--tinta); color: #fff; }
-.bar a { color: #d9d4ee; text-decoration: none; }
-.bar a:hover { color: #fff; }
+.bar a, .bar .lang { color: #d9d4ee; text-decoration: none; }
+.bar a:hover, .bar .lang:hover { color: #fff; }
 .brand { font-size: 20px; color: var(--jeruk); }
 
 .hero { max-width: 1120px; margin: 0 auto; padding: 56px 20px 40px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: center; }

@@ -1,6 +1,8 @@
 // Klien API. Dua "pintu" yang sengaja terpisah: pengguna (/api/…) dan admin (/api/admin/…) —
 // masing-masing punya cookie sesi & token CSRF sendiri di server.
 
+import { tServer } from './i18n.js'
+
 function makeClient(prefix) {
   let csrf = ''
   async function call(path, { method = 'GET', body, form } = {}) {
@@ -13,12 +15,12 @@ function makeClient(prefix) {
     try {
       res = await fetch(prefix + path, { method, headers, body: payload, credentials: 'same-origin' })
     } catch {
-      throw new ApiError(0, 'offline', 'Tidak bisa menghubungi server. Periksa koneksi internetmu.')
+      throw new ApiError(0, 'offline', tServer('Tidak bisa menghubungi server. Periksa koneksi internetmu.'))
     }
     const data = await res.json().catch(() => ({}))
     if (data.csrf_token) csrf = data.csrf_token
     if (!res.ok) {
-      throw new ApiError(res.status, data.error?.code || 'error', data.error?.message || 'Ada masalah di server. Coba lagi sebentar.')
+      throw new ApiError(res.status, data.error?.code || 'error', tServer(data.error?.message || 'Ada masalah di server. Coba lagi sebentar.'))
     }
     return data
   }

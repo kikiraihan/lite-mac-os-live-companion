@@ -33,25 +33,25 @@ async function approve() {
   <div class="link stack">
     <template v-if="done">
       <PetSprite src="/api/templates/oren.png" anim="happy" :scale="4" />
-      <h1>Mac terhubung</h1>
-      <p>Kembali ke Mac-mu. Pet-mu muncul di layar dalam beberapa detik.</p>
-      <RouterLink class="btn" to="/pet">Lihat pet-ku</RouterLink>
+      <h1>{{ $t('Mac terhubung') }}</h1>
+      <p>{{ $t('Kembali ke Mac-mu. Pet-mu muncul di layar dalam beberapa detik.') }}</p>
+      <RouterLink class="btn" to="/pet">{{ $t('Lihat pet-ku') }}</RouterLink>
     </template>
     <template v-else>
-      <h1>Hubungkan Mac</h1>
+      <h1>{{ $t('Hubungkan Mac') }}</h1>
       <form class="stack" @submit.prevent="check">
-        <label class="field"><span>Kode dari aplikasi Mac</span>
+        <label class="field"><span>{{ $t('Kode dari aplikasi Mac') }}</span>
           <input class="input code pixel" v-model="code" maxlength="9" placeholder="ABCD-EFGH" autocapitalize="characters" autocomplete="off" @input="code = code.toUpperCase()" />
         </label>
-        <button v-if="!device" class="btn">Periksa kode</button>
+        <button v-if="!device" class="btn">{{ $t('Periksa kode') }}</button>
       </form>
       <p v-if="error" class="notice bad" role="alert">{{ error }}</p>
       <div v-if="device" class="px card stack">
-        <p><b>{{ device }}</b> ingin terhubung ke akun <b>@{{ session.user.handle }}</b>.</p>
-        <p class="small muted">Pastikan kode di atas sama dengan yang tampil di aplikasi. Mac ini hanya bisa mengambil gambar pet dan sapaan teman.</p>
+        <p><I18nT text="{device} ingin terhubung ke akun {handle}."><template #device><b>{{ device }}</b></template><template #handle><b>@{{ session.user.handle }}</b></template></I18nT></p>
+        <p class="small muted">{{ $t('Pastikan kode di atas sama dengan yang tampil di aplikasi. Mac ini hanya bisa mengambil gambar pet dan sapaan teman.') }}</p>
         <div class="row">
-          <button class="btn primary" :disabled="busy" @click="approve">Hubungkan Mac ini</button>
-          <RouterLink class="btn" to="/mac">Bukan aku</RouterLink>
+          <button class="btn primary" :disabled="busy" @click="approve">{{ $t('Hubungkan Mac ini') }}</button>
+          <RouterLink class="btn" to="/mac">{{ $t('Bukan aku') }}</RouterLink>
         </div>
       </div>
     </template>

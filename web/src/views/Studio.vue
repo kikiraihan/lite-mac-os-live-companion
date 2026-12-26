@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PetSprite from '../components/PetSprite.vue'
 import { api } from '../api.js'
+import { t } from '../i18n.js'
 import { fail, refreshFloor, toast } from '../store.js'
 
 const router = useRouter()
@@ -17,7 +18,7 @@ async function adopt() {
   busy.value = true
   try {
     const { pet } = await api.post('/pets', { template: chosen.value, name: name.value })
-    toast(`${pet.name} sudah jadi pet-mu`)
+    toast(t('{name} sudah jadi pet-mu', { name: pet.name }))
     refreshFloor()
     router.push('/pet')
   } catch (e) { fail(e) }
@@ -28,23 +29,23 @@ async function adopt() {
 <template>
   <div class="stack" style="--gap: 32px">
     <div>
-      <h1>Bikin pet</h1>
-      <p class="muted">Tiga jalan. Apa pun pilihanmu, gambarnya masih bisa diubah nanti.</p>
+      <h1>{{ $t('Bikin pet') }}</h1>
+      <p class="muted">{{ $t('Tiga jalan. Apa pun pilihanmu, gambarnya masih bisa diubah nanti.') }}</p>
     </div>
 
     <section class="px card way">
       <div class="grow">
-        <h2>Pilih yang sudah jadi</h2>
-        <div class="row choices" role="radiogroup" aria-label="Pet bawaan">
+        <h2>{{ $t('Pilih yang sudah jadi') }}</h2>
+        <div class="row choices" role="radiogroup" :aria-label="$t('Pet bawaan')">
           <button v-for="t in templates" :key="t.id" role="radio" :aria-checked="chosen === t.id" :class="{ on: chosen === t.id }" @click="chosen = t.id">
             <PetSprite :src="t.sheet_url" :anim="chosen === t.id ? 'happy' : 'idle'" :scale="2" />
-            <span class="small">{{ t.title }}</span>
+            <span class="small">{{ $t(t.title) }}</span>
           </button>
         </div>
         <form class="row" @submit.prevent="adopt">
-          <input class="input name" v-model="name" maxlength="24" :placeholder="current()?.default_name || 'Nama pet'" aria-label="Nama pet" />
-          <button class="btn primary" :disabled="busy">Jadikan pet-ku</button>
-          <RouterLink class="small" :to="{ path: '/studio/gambar', query: { dari: chosen } }">Ubah gambarnya dulu</RouterLink>
+          <input class="input name" v-model="name" maxlength="24" :placeholder="current()?.default_name || $t('Nama pet')" :aria-label="$t('Nama pet')" />
+          <button class="btn primary" :disabled="busy">{{ $t('Jadikan pet-ku') }}</button>
+          <RouterLink class="small" :to="{ path: '/studio/gambar', query: { dari: chosen } }">{{ $t('Ubah gambarnya dulu') }}</RouterLink>
         </form>
       </div>
     </section>
@@ -52,15 +53,15 @@ async function adopt() {
     <div class="two">
       <RouterLink class="px card door" to="/studio/gambar">
         <PetSprite src="/api/templates/rubah.png" anim="tour" :scale="3" />
-        <h2>Gambar sendiri</h2>
-        <p>Editor piksel 32×32 dengan 16 pose. Mulai dari kanvas kosong atau dari pet bawaan.</p>
-        <span class="go">Buka editor</span>
+        <h2>{{ $t('Gambar sendiri') }}</h2>
+        <p>{{ $t('Editor piksel 32×32 dengan 16 pose. Mulai dari kanvas kosong atau dari pet bawaan.') }}</p>
+        <span class="go">{{ $t('Buka editor') }}</span>
       </RouterLink>
       <RouterLink class="px card door" to="/studio/foto">
         <PetSprite src="/api/templates/kelinci.png" anim="wave" :scale="3" />
-        <h2>Dari foto</h2>
-        <p>Unggah fotomu dan biarkan AI menggambar versi pixel-nya. Bisa juga lewat ChatGPT-mu sendiri.</p>
-        <span class="go">Pakai foto</span>
+        <h2>{{ $t('Dari foto') }}</h2>
+        <p>{{ $t('Unggah fotomu dan biarkan AI menggambar versi pixel-nya. Bisa juga lewat ChatGPT-mu sendiri.') }}</p>
+        <span class="go">{{ $t('Pakai foto') }}</span>
       </RouterLink>
     </div>
   </div>

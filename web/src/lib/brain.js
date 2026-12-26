@@ -3,6 +3,7 @@
 
 import { CELL, drawFrame } from './sheet.js'
 import { LINES, pick } from './lines.js'
+import { t } from '../i18n.js'
 
 const rnd = (a, b) => a + Math.random() * (b - a)
 
@@ -42,15 +43,15 @@ export class Actor {
     else if (r < 0.83) this.start('sleep', rnd(6, 12))
     else if (r < 0.90) { this.vy = 330; this.start('jump', 1) }
     else if (r < 0.95) this.start('dance', rnd(2, 4))
-    else { this.start('wave', 1.6); if (Math.random() < 0.6) this.say(pick(LINES.hello)) }
-    if (this.act === 'idle' && Math.random() < 0.12) this.say(pick(LINES.idle))
+    else { this.start('wave', 1.6); if (Math.random() < 0.6) this.say(t(pick(LINES.hello))) }
+    if (this.act === 'idle' && Math.random() < 0.12) this.say(t(pick(LINES.idle)))
   }
 
   // dielus
   pet(world) {
-    if (this.act === 'sleep') { this.say(pick(LINES.wake)); this.start('surprise', 1.2); return }
+    if (this.act === 'sleep') { this.say(t(pick(LINES.wake))); this.start('surprise', 1.2); return }
     this.start('love', 1.4)
-    this.say(pick(LINES.pet), 1.6)
+    this.say(t(pick(LINES.pet)), 1.6)
     for (let i = 0; i < 3; i++) world.spawn('heart', this.x + rnd(-10, 10), this.y + this.w * 0.7, rnd(-20, 20), rnd(40, 70))
   }
 
@@ -78,7 +79,7 @@ export class Actor {
         if (this.y <= 0) {
           const hard = this.act === 'fall' && this.vy < -520
           this.y = 0; this.vy = 0
-          if (hard) { this.start('dizzy', 1.8); this.say(pick(LINES.drop), 1.6); world.spawn('star', this.x, this.w * 0.8, 30, 60) }
+          if (hard) { this.start('dizzy', 1.8); this.say(t(pick(LINES.drop)), 1.6); world.spawn('star', this.x, this.w * 0.8, 30, 60) }
           else this.start('idle', rnd(0.6, 1.4))
         }
         return

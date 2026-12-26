@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import Modal from '../components/Modal.vue'
 import PetSprite from '../components/PetSprite.vue'
 import { api } from '../api.js'
+import { t } from '../i18n.js'
 import { fail, refreshFloor, toast } from '../store.js'
 
 const mine = ref([]), guests = ref([]), incoming = ref([]), lent = ref([])
@@ -31,7 +32,7 @@ async function remove() {
   const p = removing.value
   try {
     await api.del('/pets/' + p.id)
-    toast(`${p.name} dilepas`)
+    toast(t('{name} dilepas', { name: p.name }))
     removing.value = null
     await load(); refreshFloor()
   } catch (e) { fail(e) }
@@ -39,21 +40,21 @@ async function remove() {
 async function sendHome(p) {
   try {
     await api.del('/pet-requests/' + p.share_id)
-    toast(`${p.name} dipulangkan ke ${p.owner.name}`)
+    toast(t('{name} dipulangkan ke {owner}', { name: p.name, owner: p.owner.name }))
     await load(); refreshFloor()
   } catch (e) { fail(e) }
 }
 async function approve(r) {
   try {
     await api.post(`/pet-requests/${r.id}/approve`)
-    toast(`${r.pet.name} sekarang ikut tampil di Mac ${r.user.name}`)
+    toast(t('{name} sekarang ikut tampil di Mac {friend}', { name: r.pet.name, friend: r.user.name }))
     load()
   } catch (e) { fail(e) }
 }
 async function decline(r, recalled) {
   try {
     await api.del('/pet-requests/' + r.id)
-    toast(recalled ? `${r.pet.name} dipanggil pulang` : 'Permintaan ditolak')
+    toast(recalled ? t('{name} dipanggil pulang', { name: r.pet.name }) : t('Permintaan ditolak'))
     load()
   } catch (e) { fail(e) }
 }
@@ -63,45 +64,45 @@ async function decline(r, recalled) {
   <div class="stack" style="--gap: 36px">
     <div class="row spread">
       <div>
-        <h1>Pet-ku</h1>
-        <p class="muted">Yang dinyalakan "Tampil di Mac" berjalan di layar Mac-mu, dan di lantai halaman ini.</p>
+        <h1>{{ $t('Pet-ku') }}</h1>
+        <p class="muted">{{ $t('Yang dinyalakan "Tampil di Mac" berjalan di layar Mac-mu, dan di lantai halaman ini.') }}</p>
       </div>
-      <RouterLink class="btn primary" to="/studio">Bikin pet baru</RouterLink>
+      <RouterLink class="btn primary" to="/studio">{{ $t('Bikin pet baru') }}</RouterLink>
     </div>
 
     <section v-if="incoming.length" class="px card requests">
-      <h3>Ada yang meminta pet-mu</h3>
+      <h3>{{ $t('Ada yang meminta pet-mu') }}</h3>
       <div v-for="r in incoming" :key="r.id" class="row req">
         <PetSprite :src="r.pet.sheet_url" anim="wave" :scale="1.5" />
-        <p class="grow"><b>{{ r.user.name }}</b> ingin {{ r.pet.name }} tampil di Mac-nya.</p>
-        <button class="btn small sun" @click="approve(r)">Izinkan</button>
-        <button class="btn small" @click="decline(r, false)">Tolak</button>
+        <p class="grow"><I18nT text="{friend} ingin {name} tampil di Mac-nya."><template #friend><b>{{ r.user.name }}</b></template><template #name>{{ r.pet.name }}</template></I18nT></p>
+        <button class="btn small sun" @click="approve(r)">{{ $t('Izinkan') }}</button>
+        <button class="btn small" @click="decline(r, false)">{{ $t('Tolak') }}</button>
       </div>
     </section>
 
     <section>
-      <p v-if="loading" class="muted">Memanggil pet-mu…</p>
+      <p v-if="loading" class="muted">{{ $t('Memanggil pet-mu…') }}</p>
       <div v-else-if="!mine.length" class="empty">
-        <h3>Belum ada pet</h3>
-        <p class="muted">Pilih pet bawaan, gambar sendiri, atau buat dari fotomu.</p>
-        <RouterLink class="btn primary" to="/studio" style="margin-top: 14px">Bikin pet pertama</RouterLink>
+        <h3>{{ $t('Belum ada pet') }}</h3>
+        <p class="muted">{{ $t('Pilih pet bawaan, gambar sendiri, atau buat dari fotomu.') }}</p>
+        <RouterLink class="btn primary" to="/studio" style="margin-top: 14px">{{ $t('Bikin pet pertama') }}</RouterLink>
       </div>
       <div v-else class="shelf">
         <article v-for="p in mine" :key="p.id" class="px pet">
-          <RouterLink :to="'/pet/' + p.id" class="face" :aria-label="'Ubah ' + p.name">
+          <RouterLink :to="'/pet/' + p.id" class="face" :aria-label="$t('Ubah {name}', { name: p.name })">
             <PetSprite :src="p.sheet_url" :anim="p.on_mac ? 'idle' : 'sleep'" :scale="3" />
           </RouterLink>
           <div class="info">
             <h3>{{ p.name }}</h3>
-            <p class="small muted">{{ ORIGIN[p.origin] || 'Buatan sendiri' }}<template v-if="p.bio"> · {{ p.bio }}</template></p>
-            <p v-if="p.hidden" class="tag bad">Disembunyikan admin</p>
+            <p class="small muted">{{ $t(ORIGIN[p.origin] || 'Buatan sendiri') }}<template v-if="p.bio"> · {{ p.bio }}</template></p>
+            <p v-if="p.hidden" class="tag bad">{{ $t('Disembunyikan admin') }}</p>
             <label class="switch small">
               <input type="checkbox" :checked="p.on_mac" @change="setOnMac(p, $event.target.checked)" />
-              <i></i> Tampil di Mac
+              <i></i> {{ $t('Tampil di Mac') }}
             </label>
             <div class="row small acts">
-              <RouterLink :to="'/pet/' + p.id">Ubah gambar</RouterLink>
-              <button class="link danger" @click="removing = p">Lepas</button>
+              <RouterLink :to="'/pet/' + p.id">{{ $t('Ubah gambar') }}</RouterLink>
+              <button class="link danger" @click="removing = p">{{ $t('Lepas') }}</button>
             </div>
           </div>
         </article>
@@ -109,37 +110,37 @@ async function decline(r, recalled) {
     </section>
 
     <section v-if="guests.length">
-      <h2>Titipan teman</h2>
+      <h2>{{ $t('Titipan teman') }}</h2>
       <div class="shelf">
         <article v-for="p in guests" :key="p.id" class="px pet">
           <div class="face"><PetSprite :src="p.sheet_url" :anim="p.on_mac ? 'idle' : 'sleep'" :scale="3" /></div>
           <div class="info">
             <h3>{{ p.name }}</h3>
-            <p class="small muted">Milik {{ p.owner.name }}</p>
+            <p class="small muted">{{ $t('Milik {name}', { name: p.owner.name }) }}</p>
             <label class="switch small">
               <input type="checkbox" :checked="p.on_mac" @change="setOnMac(p, $event.target.checked)" />
-              <i></i> Tampil di Mac
+              <i></i> {{ $t('Tampil di Mac') }}
             </label>
-            <div class="row small acts"><button class="link" @click="sendHome(p)">Pulangkan</button></div>
+            <div class="row small acts"><button class="link" @click="sendHome(p)">{{ $t('Pulangkan') }}</button></div>
           </div>
         </article>
       </div>
     </section>
 
     <section v-if="lent.length">
-      <h2>Sedang main di Mac teman</h2>
+      <h2>{{ $t('Sedang main di Mac teman') }}</h2>
       <div v-for="r in lent" :key="r.id" class="row req line">
         <PetSprite :src="r.pet.sheet_url" anim="walk" :scale="1.5" />
-        <p class="grow">{{ r.pet.name }} ada di Mac <b>{{ r.user.name }}</b>.</p>
-        <button class="btn small" @click="decline(r, true)">Panggil pulang</button>
+        <p class="grow"><I18nT text="{name} ada di Mac {friend}."><template #name>{{ r.pet.name }}</template><template #friend><b>{{ r.user.name }}</b></template></I18nT></p>
+        <button class="btn small" @click="decline(r, true)">{{ $t('Panggil pulang') }}</button>
       </div>
     </section>
 
-    <Modal v-if="removing" :title="`Lepas ${removing.name}?`" @close="removing = null">
-      <p>{{ removing.name }} akan hilang dari akunmu, dari Mac-mu, dan dari Mac teman yang menitipnya. Ini tidak bisa dibatalkan.</p>
+    <Modal v-if="removing" :title="$t('Lepas {name}?', { name: removing.name })" @close="removing = null">
+      <p>{{ $t('{name} akan hilang dari akunmu, dari Mac-mu, dan dari Mac teman yang menitipnya. Ini tidak bisa dibatalkan.', { name: removing.name }) }}</p>
       <div class="row" style="margin-top: 18px">
-        <button class="btn danger" @click="remove">Lepas {{ removing.name }}</button>
-        <button class="btn" @click="removing = null">Batal</button>
+        <button class="btn danger" @click="remove">{{ $t('Lepas {name}', { name: removing.name }) }}</button>
+        <button class="btn" @click="removing = null">{{ $t('Batal') }}</button>
       </div>
     </Modal>
   </div>

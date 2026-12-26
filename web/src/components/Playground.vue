@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
 
 <template>
   <canvas ref="canvas" class="playground" :style="{ height: height + 'px' }" role="img"
-    aria-label="Pet-mu sedang berjalan-jalan. Klik untuk mengelus, seret untuk mengangkat."></canvas>
+    :aria-label="$t('Pet-mu sedang berjalan-jalan. Klik untuk mengelus, seret untuk mengangkat.')"></canvas>
 </template>
 
 <style scoped>

@@ -1,5 +1,7 @@
+import { watch } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { adminSession, loadAdminSession, loadSession, session } from './store.js'
+import { inAdmin, lang, t } from './i18n.js'
 
 const AppShell = () => import('./components/AppShell.vue')
 const AdminShell = () => import('./components/AdminShell.vue')
@@ -60,6 +62,11 @@ router.beforeEach(async (to) => {
   return true
 })
 
+function setTitle(to) {
+  document.title = (to.meta.title ? t(to.meta.title) + ' — ' : '') + (to.path.startsWith('/admin') ? 'Admin Temu' : 'Temu')
+}
 router.afterEach((to) => {
-  document.title = (to.meta.title ? to.meta.title + ' — ' : '') + (to.path.startsWith('/admin') ? 'Admin Temu' : 'Temu')
+  inAdmin.value = to.path.startsWith('/admin')
+  setTitle(to)
 })
+watch(lang, () => setTitle(router.currentRoute.value))

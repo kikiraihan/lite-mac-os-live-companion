@@ -13,7 +13,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="px sheet" :class="{ wide }" role="dialog" aria-modal="true" :aria-label="title">
       <div class="row spread head">
         <h3>{{ title }}</h3>
-        <button class="link" @click="emit('close')">Tutup</button>
+        <button class="link" @click="emit('close')">{{ $t('Tutup') }}</button>
       </div>
       <slot />
     </div>

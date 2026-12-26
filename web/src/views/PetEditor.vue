@@ -5,6 +5,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import PetSprite from '../components/PetSprite.vue'
 import { api } from '../api.js'
+import { t } from '../i18n.js'
 import { fail, refreshFloor, toast } from '../store.js'
 import { CELL, FRAMES, FRAME_LABELS, SIZE, blankSheet, loadSheet, sheetToDataURL } from '../lib/sheet.js'
 
@@ -228,24 +229,24 @@ function swapColor() {
   sctx.putImageData(img, 0, 0)
   changed(); refreshPalette()
   color.value = swapTo.value
-  toast(n ? `${n} piksel diganti di semua pose` : 'Warna itu tidak dipakai di gambar ini', n ? 'ok' : 'bad')
+  toast(n ? t('{n} piksel diganti di semua pose', { n }) : t('Warna itu tidak dipakai di gambar ini'), n ? 'ok' : 'bad')
 }
 
 // ---------- simpan ----------
 async function save() {
-  if (!form.name.trim()) return toast('Beri nama pet-mu dulu', 'bad')
+  if (!form.name.trim()) return toast(t('Beri nama pet-mu dulu'), 'bad')
   state.saving = true
   try {
     const data = sheetToDataURL(sheet)
     if (petId) {
       await api.patch('/pets/' + petId, { name: form.name, bio: form.bio, sheet: data })
-      toast('Perubahan disimpan')
+      toast(t('Perubahan disimpan'))
     } else {
       const body = { name: form.name, sheet: data }
       if (genId) body.generation_id = genId
       if (fromTemplate) body.template = fromTemplate
       await api.post('/pets', body)
-      toast(`${form.name} sudah jadi pet-mu`)
+      toast(t('{name} sudah jadi pet-mu', { name: form.name }))
     }
     state.dirty = false
     refreshFloor()
@@ -308,16 +309,16 @@ watch([frame, onion], paintBoard)
   <div class="editor">
     <div class="row spread top">
       <div>
-        <h1>{{ state.isNew ? 'Gambar pet' : 'Ubah ' + (form.name || 'pet') }}</h1>
-        <p class="muted">Pet menghadap kanan, kakinya menapak di garis merah. Pose "Diam" jadi patokan pose lain.</p>
+        <h1>{{ state.isNew ? $t('Gambar pet') : $t('Ubah {name}', { name: form.name || 'pet' }) }}</h1>
+        <p class="muted">{{ $t('Pet menghadap kanan, kakinya menapak di garis merah. Pose "Diam" jadi patokan pose lain.') }}</p>
       </div>
-      <RouterLink to="/pet" class="small">Kembali tanpa menyimpan</RouterLink>
+      <RouterLink to="/pet" class="small">{{ $t('Kembali tanpa menyimpan') }}</RouterLink>
     </div>
 
     <div class="layout">
-      <aside class="frames" aria-label="Pose">
+      <aside class="frames" :aria-label="$t('Pose')">
         <button v-for="(f, i) in FRAMES" :key="f" :class="{ on: frame === i }" @click="frame = i" :aria-pressed="frame === i"
-          :title="FRAME_LABELS[f]" :aria-label="'Pose ' + FRAME_LABELS[f]">
+          :title="$t(FRAME_LABELS[f])" :aria-label="$t('Pose {name}', { name: $t(FRAME_LABELS[f]) })">
           <PetSprite :sheet="sheet" :frame="f" :scale="1.25" :rev="rev" />
         </button>
       </aside>
@@ -325,46 +326,46 @@ watch([frame, onion], paintBoard)
       <section class="work">
         <div class="row tools">
           <button v-for="t in TOOLS" :key="t.id" class="btn small" :class="{ sun: tool === t.id, pressed: tool === t.id }"
-            :aria-pressed="tool === t.id" :title="`${t.label} (${t.key})`" @click="tool = t.id">{{ t.label }}</button>
-          <span class="grow pose">Pose: <b>{{ FRAME_LABELS[FRAMES[frame]] }}</b></span>
-          <button class="btn small" :disabled="!undo.length" @click="doUndo" title="Urungkan (⌘Z)">Urungkan</button>
+            :aria-pressed="tool === t.id" :title="`${$t(t.label)} (${t.key})`" @click="tool = t.id">{{ $t(t.label) }}</button>
+          <span class="grow pose">{{ $t('Pose:') }} <b>{{ $t(FRAME_LABELS[FRAMES[frame]]) }}</b></span>
+          <button class="btn small" :disabled="!undo.length" @click="doUndo" :title="$t('Urungkan (⌘Z)')">{{ $t('Urungkan') }}</button>
         </div>
 
         <div class="px boardwrap" :style="{ width: CELL * zoom + 'px' }">
           <canvas ref="board" class="board" :class="tool" :style="{ width: CELL * zoom + 'px', height: CELL * zoom + 'px' }"
             @pointerdown.prevent="onDown" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp" @contextmenu.prevent
-            :aria-label="`Kanvas pose ${FRAME_LABELS[FRAMES[frame]]}`"></canvas>
+            :aria-label="$t('Kanvas pose {name}', { name: $t(FRAME_LABELS[FRAMES[frame]]) })"></canvas>
         </div>
 
-        <div class="row swatches" aria-label="Warna">
-          <label class="now" title="Pilih warna lain">
+        <div class="row swatches" :aria-label="$t('Warna')">
+          <label class="now" :title="$t('Pilih warna lain')">
             <input type="color" v-model="color" />
             <i :style="{ background: color }"></i>
           </label>
           <button v-for="c in palette" :key="c" class="sw" :class="{ on: c === color }" :style="{ background: c }"
-            :aria-label="'Warna ' + c" @click="color = c; if (tool !== 'fill') tool = 'pencil'"></button>
+            :aria-label="$t('Warna {hex}', { hex: c })" @click="color = c; if (tool !== 'fill') tool = 'pencil'"></button>
         </div>
 
         <div class="ops small">
           <div class="row">
-            <span class="muted">Pose ini:</span>
-            <button class="link" @click="shift(-1, 0)" aria-label="Geser kiri">←</button>
-            <button class="link" @click="shift(0, -1)" aria-label="Geser atas">↑</button>
-            <button class="link" @click="shift(0, 1)" aria-label="Geser bawah">↓</button>
-            <button class="link" @click="shift(1, 0)" aria-label="Geser kanan">→</button>
-            <button class="link" @click="mirror">Balik</button>
-            <button class="link danger" @click="clearFrame">Kosongkan</button>
-            <select v-model="copyFrom" @change="copyPose" aria-label="Salin dari pose lain">
-              <option value="">Salin dari pose…</option>
-              <option v-for="f in FRAMES" :key="f" :value="f" :disabled="FRAMES[frame] === f">{{ FRAME_LABELS[f] }}</option>
+            <span class="muted">{{ $t('Pose ini:') }}</span>
+            <button class="link" @click="shift(-1, 0)" :aria-label="$t('Geser kiri')">←</button>
+            <button class="link" @click="shift(0, -1)" :aria-label="$t('Geser atas')">↑</button>
+            <button class="link" @click="shift(0, 1)" :aria-label="$t('Geser bawah')">↓</button>
+            <button class="link" @click="shift(1, 0)" :aria-label="$t('Geser kanan')">→</button>
+            <button class="link" @click="mirror">{{ $t('Balik') }}</button>
+            <button class="link danger" @click="clearFrame">{{ $t('Kosongkan') }}</button>
+            <select v-model="copyFrom" @change="copyPose" :aria-label="$t('Salin dari pose lain')">
+              <option value="">{{ $t('Salin dari pose…') }}</option>
+              <option v-for="f in FRAMES" :key="f" :value="f" :disabled="FRAMES[frame] === f">{{ $t(FRAME_LABELS[f]) }}</option>
             </select>
           </div>
           <div class="row">
-            <span class="muted">Semua pose:</span>
-            <span>ganti warna terpilih jadi</span>
-            <input type="color" v-model="swapTo" aria-label="Warna pengganti" />
-            <button class="link" @click="swapColor">Ganti</button>
-            <label class="row" style="gap: 6px; margin-left: auto"><input type="checkbox" v-model="onion" /> Bayangan pose Diam</label>
+            <span class="muted">{{ $t('Semua pose:') }}</span>
+            <span>{{ $t('ganti warna terpilih jadi') }}</span>
+            <input type="color" v-model="swapTo" :aria-label="$t('Warna pengganti')" />
+            <button class="link" @click="swapColor">{{ $t('Ganti') }}</button>
+            <label class="row" style="gap: 6px; margin-left: auto"><input type="checkbox" v-model="onion" /> {{ $t('Bayangan pose Diam') }}</label>
           </div>
         </div>
       </section>
@@ -374,18 +375,18 @@ watch([frame, onion], paintBoard)
           <PetSprite :sheet="sheet" :anim="preview" :scale="4" :rev="rev" />
         </div>
         <div class="row small pv">
-          <button v-for="[id, label] in PREVIEWS" :key="id" class="link" :class="{ cur: preview === id }" @click="preview = id">{{ label }}</button>
+          <button v-for="[id, label] in PREVIEWS" :key="id" class="link" :class="{ cur: preview === id }" @click="preview = id">{{ $t(label) }}</button>
         </div>
-        <label class="field"><span>Nama</span>
-          <input class="input" v-model="form.name" maxlength="24" placeholder="Nama pet" />
+        <label class="field"><span>{{ $t('Nama') }}</span>
+          <input class="input" v-model="form.name" maxlength="24" :placeholder="$t('Nama pet')" />
         </label>
-        <label v-if="!state.isNew" class="field"><span>Tentang dia</span>
-          <input class="input" v-model="form.bio" maxlength="140" placeholder="Suka tidur siang" />
+        <label v-if="!state.isNew" class="field"><span>{{ $t('Tentang dia') }}</span>
+          <input class="input" v-model="form.bio" maxlength="140" :placeholder="$t('Suka tidur siang')" />
         </label>
         <button class="btn primary block" :disabled="state.saving || state.loading" @click="save">
-          {{ state.saving ? 'Menyimpan…' : state.isNew ? 'Simpan jadi pet-ku' : 'Simpan perubahan' }}
+          {{ state.saving ? $t('Menyimpan…') : state.isNew ? $t('Simpan jadi pet-ku') : $t('Simpan perubahan') }}
         </button>
-        <button class="link small" @click="download">Unduh sebagai PNG</button>
+        <button class="link small" @click="download">{{ $t('Unduh sebagai PNG') }}</button>
       </aside>
     </div>
   </div>

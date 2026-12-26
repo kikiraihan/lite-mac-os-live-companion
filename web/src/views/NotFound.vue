@@ -5,9 +5,9 @@ import PetSprite from '../components/PetSprite.vue'
 <template>
   <main class="lost">
     <PetSprite src="/api/templates/oren.png" frame="dizzy" :scale="4" />
-    <h1>Halaman ini tidak ada</h1>
-    <p class="muted">Mungkin tautannya salah ketik, atau halamannya sudah pindah.</p>
-    <RouterLink class="btn" to="/">Kembali ke depan</RouterLink>
+    <h1>{{ $t('Halaman ini tidak ada') }}</h1>
+    <p class="muted">{{ $t('Mungkin tautannya salah ketik, atau halamannya sudah pindah.') }}</p>
+    <RouterLink class="btn" to="/">{{ $t('Kembali ke depan') }}</RouterLink>
   </main>
 </template>
 
